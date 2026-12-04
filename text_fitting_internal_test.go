@@ -48,6 +48,36 @@ func TestTextFitting(t *testing.T) {
 	}
 }
 
+// TestTextHintingEnv verifies the values TextHintingEnvKey takes, and that anything else leaves the platform's fitting in
+// place.
+func TestTextHintingEnv(t *testing.T) {
+	c := check.New(t)
+	none := unhintedText()
+	classic := &textFitting{hinting: font.HintingFull, style: font.HintingStyleClassic}
+	clearType := &textFitting{hinting: font.HintingFull, style: font.HintingStyleClearType}
+	for _, one := range []struct {
+		want  *textFitting
+		value string
+	}{
+		{value: "NONE", want: none},
+		{value: " None ", want: none},
+		{value: "classic", want: classic},
+		{value: "ClearType", want: clearType},
+		{value: ""},
+		{value: "full"},
+		{value: "slight"},
+		{value: "0"},
+	} {
+		c.Equal(one.want, textFittingFromEnv(one.value), "%q", one.value)
+		t.Setenv(TextHintingEnvKey, one.value)
+		want := one.want
+		if want == nil {
+			want = nativeTextFitting()
+		}
+		c.Equal(want, defaultTextFitting(), "%q", one.value)
+	}
+}
+
 // TestHeadlessTextFitting verifies that text is measured the same in a headless session however the host fits it, and
 // that the host's fitting is back when the session ends.
 func TestHeadlessTextFitting(t *testing.T) {
