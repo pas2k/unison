@@ -482,6 +482,11 @@ func TestTextLayoutBreakToWidth(t *testing.T) {
 	// Every rune of the monospaced font advances by the same amount, so the expectations below are stated in terms of
 	// that advance and stay well clear of the comparisons BreakToWidth() makes.
 	advance := NewText("a", dec).Width()
+	// The width of exactly seven runes, summed as BreakToWidth() sums them so that it compares equal.
+	var sevenAdvances float32
+	for range 7 {
+		sevenAdvances += advance
+	}
 
 	for _, tc := range []struct {
 		name     string
@@ -494,6 +499,12 @@ func TestTextLayoutBreakToWidth(t *testing.T) {
 			str:      "aaa bbb ccc",
 			width:    advance * 3.7,
 			expected: []string{"aaa ", "bbb ", "ccc"},
+		},
+		{
+			name:     "a line exactly as wide as the width fits",
+			str:      "aaa bbb ddd",
+			width:    sevenAdvances,
+			expected: []string{"aaa bbb ", "ddd"},
 		},
 		{
 			name:     "breaks at a slash",

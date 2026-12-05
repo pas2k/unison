@@ -360,7 +360,7 @@ func (t *Text) BreakToWidth(width float32) []*Text {
 	for start < len(t.runes) {
 		i := start
 		var w float32
-		for i < len(t.runes) && w+t.widths[i] < width {
+		for i < len(t.runes) && w+t.widths[i] <= width {
 			w += t.widths[i]
 			i++
 		}
